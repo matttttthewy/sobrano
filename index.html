@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfaf6">
+  <title>Собрано / Sobrano</title>
+  <link rel="canonical" href="https://matvei.pro/sobrano/">
+  <meta name="description" content="Собрано — ИИ-помощник в Telegram. Поиск по документам, фото, ссылкам и аудио с переходом к источнику. Прототип и презентация для защиты проекта.">
+  <script>
+    // Keep previously shared demo and Reel links working.
+    const params = new URLSearchParams(location.search);
+    if (params.has('reel') || params.get('ig') === 'profile' || params.get('tour') === 'restart') {
+      location.replace('prototype.html' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="case.css?v=2">
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="author" href="https://matvei.pro/">Матвей Грицик</a>
+      <nav aria-label="Навигация по кейсу">
+        <a href="https://matvei.pro/" target="_blank" rel="noopener">Моё резюме</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="overview">
+      <section class="summary">
+        <p class="label">Собрано <span>/</span> Продуктовый кейс</p>
+        <h1>Как найти то,<br><em>что сохранил?</em></h1>
+        <p>До сдачи проекта пять минут. Где тот самый совет — в чате, голосовом или на скриншоте?</p>
+        <p>«Собрано» — ИИ-помощник в Telegram. Отправляешь боту документы, ссылки, фото, видео и голосовые сообщения. Из них постепенно складывается личный архив.</p>
+        <p>Задаёшь вопрос — бот ищет по всему архиву, собирает ответ из разных материалов и даёт ссылки на нужную страницу, фрагмент текста или момент в записи.</p>
+        <a class="primary" href="prototype.html">Открыть прототип <span aria-hidden="true">→</span></a>
+        <a class="materials" href="https://drive.google.com/drive/folders/1-8nFXmYFF9kWXomQWHynaIO4e4t5LQRy" target="_blank" rel="noopener">Материалы проекта</a>
+      </section>
+      <section id="slides" aria-label="Презентация проекта">
+        <div class="player">
+          <div class="viewer">
+            <img src="slides/01.webp" alt="Собрано — ИИ-помощник для хранения и поиска информации" width="2048" height="1152" fetchpriority="high" draggable="false">
+            <div class="hotspots"></div>
+          </div>
+          <div class="toolbar">
+            <a class="deck-link" href="https://docs.google.com/presentation/d/1MWfmeIS3A3fdBABni5zs-yKIsacbkDd9sJVpUzT9U9Y/preview" target="_blank" rel="noopener">Презентация для защиты проекта</a>
+            <div class="controls" hidden>
+              <button type="button" class="prev" aria-label="Предыдущий слайд" aria-disabled="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+              </button>
+              <output aria-live="polite" aria-atomic="true"><b>01</b> / 24</output>
+              <button type="button" class="next" aria-label="Следующий слайд">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </button>
+              <button type="button" class="expand" aria-label="На весь экран">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="open-icon" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+                  <path class="close-icon" d="m5 5 14 14M5 19 19 5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

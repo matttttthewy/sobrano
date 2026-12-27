@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafafa">
+  <title>Собрано</title>
+  <script>
+    // On a cold load the intro can be tapped before the deferred demo scripts run.
+    const pendingIntroActions = new Set();
+    function queueIntroClick(event) {
+      const button = event.target.closest('[data-tour-toggle], [data-phone-mode]');
+      if (!button) return;
+      event.stopImmediatePropagation();
+      pendingIntroActions.add(button);
+    }
+    document.addEventListener('click', queueIntroClick, true);
+    document.addEventListener('DOMContentLoaded', () => {
+      document.removeEventListener('click', queueIntroClick, true);
+      for (const button of pendingIntroActions) button.click();
+      pendingIntroActions.clear();
+    }, { once: true });
+  </script>
+  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="instagram.css?v=25">
+  <link rel="stylesheet" href="scenario.css?v=23">
+  <link rel="stylesheet" href="demo-tour.css?v=9">
+  <link rel="stylesheet" href="mobile.css?v=3">
+  <script src="phone-shell.js?v=25" defer></script>
+  <script src="voice.js?v=17" defer></script>
+  <script src="messenger.js?v=29" defer></script>
+  <script src="conversation.js?v=21" defer></script>
+  <script src="message-actions.js?v=18" defer></script>
+  <script src="instagram-screens.js?v=26" defer></script>
+  <script src="instagram.js?v=31" defer></script>
+  <script src="bot.js?v=22" defer></script>
+  <script src="photos.js?v=24" defer></script>
+  <script src="phone-view.js?v=19" defer></script>
+  <script src="demo-tour.js?v=13" defer></script>
+</head>
+<body>
+  <header class="wordmark">Собрано</header>
+  <main class="composition">
+    <div class="intro">
+      <h1>Сохрани.<br>Спроси.<br><em>Найди.</em></h1>
+      <p class="intro-quote">«Собрано — значит, найдётся!»</p>
+      <div class="intro-actions">
+        <button class="demo-tour-entry" type="button" data-tour-toggle aria-expanded="false" aria-controls="demo-tour">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-4 12.75V18h8v-2.75A7 7 0 0 0 12 2.5ZM9 21h6m-3-7v4"/></svg>
+          <span>Включить подсказки</span>
+        </button>
+        <button class="demo-tour-entry" type="button" data-phone-mode aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg>
+          <span>Полный экран</span>
+        </button>
+      </div>
+    </div>
+    <aside class="phone-onboarding onboarding-expanded" aria-labelledby="onboarding-expanded-title">
+      <button class="onboarding-close" type="button" data-onboarding-close="expanded" aria-label="Закрыть приглашение" title="Закрыть приглашение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="onboarding-expanded-title">Пройди сценарий с подсказками</h2>
+      <p>Они покажут, куда нажать на каждом шаге. Подсказки можно выключить в любой момент.</p>
+      <button class="onboarding-action" type="button" data-tour-toggle aria-expanded="false" aria-controls="demo-tour">Включить подсказки</button>
+    </aside>
+    <aside id="demo-tour" class="demo-tour" aria-label="Сценарий Матвея" hidden>
+      <div class="demo-tour-meta">
+        <button class="demo-tour-icon" type="button" data-tour-restart aria-label="Смотреть сценарий заново">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7.2M3 5v6h6"/></svg>
+        </button>
+        <span>Матвей · 3-й курс</span>
+        <span data-tour-progress></span>
+        <button class="demo-tour-icon demo-tour-close" type="button" data-tour-toggle aria-label="Закрыть подсказки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 tabindex="-1" data-tour-title></h2>
+        <p data-tour-copy></p>
+      </div>
+      <div class="demo-tour-controls">
+        <button class="demo-tour-back" type="button" disabled><i aria-hidden="true">←</i> Назад</button>
+        <button class="demo-tour-action" type="button" hidden><span></span><i aria-hidden="true">→</i></button>
+      </div>
+    </aside>
+    <div class="phone-stage">
+      <aside class="phone-onboarding onboarding-preview" aria-labelledby="onboarding-preview-title">
+        <button class="onboarding-close" type="button" data-onboarding-close="preview" aria-label="Закрыть приглашение" title="Закрыть приглашение">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <h2 id="onboarding-preview-title">Как начать?</h2>
+        <p>Включи подсказки и разверни телефон на полный экран, чтобы пройти сценарий шаг за шагом.</p>
+      </aside>
+      <div class="phone-tools">
+        <button class="phone-mode-toggle" type="button" data-phone-mode aria-pressed="false" aria-label="Полный экран" title="Полный экран">
+          <span class="phone-mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path class="phone-expand-icon" d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/>
+              <path class="phone-collapse-icon" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>
+            </svg>
+          </span>
+          <span class="phone-tool-caption" aria-hidden="true">
+            <svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8H3m6-5L3 8l6 5"/></svg>
+            <span data-phone-mode-label>Полный экран</span>
+          </span>
+        </button>
+        <button class="demo-tour-toggle" type="button" data-tour-toggle aria-label="Включить подсказки" title="Включить подсказки" aria-expanded="false" aria-controls="demo-tour">
+          <span class="demo-tour-toggle-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a7 7 0 0 0-4 12.75V18h8v-2.75A7 7 0 0 0 12 2.5ZM9 21h6m-3-7v4"/></svg>
+          </span>
+          <span class="phone-tool-caption" aria-hidden="true">
+            <svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8H3m6-5L3 8l6 5"/></svg>
+            <span>Подсказки</span>
+          </span>
+        </button>
+      </div>
+      <div class="phone">
+        <img class="phone-photo" src="phone.png" alt="Телефон с Telegram слева от App Store и Instagram на месте TV" width="1552" height="3174" fetchpriority="high">
+        <button class="telegram-launcher" type="button" aria-label="Открыть Telegram" aria-controls="messenger" aria-expanded="false"></button>
+        <button class="instagram-launcher" type="button" aria-label="Открыть Instagram" aria-controls="instagram" aria-expanded="false"></button>
+        <button class="photos-launcher" type="button" aria-label="Открыть Фото" aria-controls="photos" aria-expanded="false"></button>
+        <section id="photos" class="photos-app phone-app" aria-label="Фото" tabindex="-1" hidden></section>
+        <section id="instagram" class="ig-app phone-app" aria-label="Прототип Instagram" tabindex="-1" hidden></section>
+        <section id="messenger" class="messenger phone-app" aria-label="Демонстрационный мессенджер" tabindex="-1" hidden></section>
+        <section class="phone-switcher" aria-label="Недавние приложения" hidden>
+          <div class="phone-recent-list" aria-label="Карточки приложений"></div>
+          <button type="button" class="phone-desktop-button" data-phone-desktop>На рабочий стол</button>
+        </section>
+        <button type="button" class="phone-system-bar" aria-label="Выйти на рабочий стол" title="Нажатие — рабочий стол"><span></span></button>
+      </div>
+    </div>
+  </main>
+  <div class="demo-tour-target" aria-hidden="true" hidden>
+    <svg viewBox="0 0 34 20" fill="none" aria-hidden="true"><path d="M1 10h29m-8-7 9 7-9 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</body>
+</html>
