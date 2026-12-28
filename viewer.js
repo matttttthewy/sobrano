@@ -1,7 +1,7 @@
 (() => {
   const deck = document.querySelector('#slides');
   const viewer = deck.querySelector('.viewer');
-  const slide = viewer.querySelector('img');
+  let slide = viewer.querySelector('img');
   const links = viewer.querySelector('.hotspots');
   const prev = deck.querySelector('.prev');
   const next = deck.querySelector('.next');
@@ -65,20 +65,50 @@
   let page = 1;
   const number = n => String(n).padStart(2, '0');
   const source = n => 'slides/' + number(n) + '.webp';
-  function show(n) {
+  const retry = viewer.querySelector('.retry-slide');
+  let request = 0;
+  let displayed = 0;
+  let failedPage = 1;
+
+  async function show(n) {
     if (n < 1 || n > titles.length) return;
+    const token = ++request;
     page = n;
-    slide.src = source(n);
-    slide.alt = titles[n - 1];
+    retry.hidden = true;
+    viewer.setAttribute('aria-busy', 'true');
+    const incoming = !displayed && n === 1 && (!slide.complete || slide.naturalWidth) ? slide : new Image();
+    if (incoming !== slide) incoming.src = source(n);
+    try {
+      await incoming.decode();
+    } catch {
+      if (token !== request) return;
+      failedPage = n;
+      page = displayed || 1;
+      viewer.removeAttribute('aria-busy');
+      retry.hidden = false;
+      return;
+    }
+    if (token !== request) return;
+
+    // Keep the previous image, links and counter together until the next frame is ready.
+    incoming.alt = titles[n - 1];
+    incoming.draggable = false;
+    if (incoming !== slide) slide.replaceWith(incoming);
+    slide = incoming;
+    displayed = n;
     showLinks(n);
     counter.querySelector('b').textContent = number(n);
     counter.setAttribute('aria-label', `Слайд ${n} из ${titles.length}. ${slide.alt}`);
     prev.setAttribute('aria-disabled', n === 1);
     next.setAttribute('aria-disabled', n === titles.length);
-    for (const neighbor of [n + 1, n - 1]) {
-      if (neighbor > 0 && neighbor <= titles.length) new Image().src = source(neighbor);
+    viewer.removeAttribute('aria-busy');
+    if (n < titles.length) {
+      const ahead = new Image();
+      ahead.fetchPriority = 'low';
+      ahead.src = source(n + 1);
     }
   }
+  retry.onclick = () => show(failedPage);
   prev.onclick = () => show(page - 1);
   next.onclick = () => show(page + 1);
   let start;

@@ -14,8 +14,41 @@
       location.replace('prototype.html' + location.search + location.hash);
     }
   </script>
-  <link rel="stylesheet" href="case.css?v=2">
-  <script defer src="viewer.js"></script>
+  <link rel="preload" as="image" href="slides/01.webp" fetchpriority="high">
+  <link rel="prefetch" href="prototype.html">
+  <link rel="prefetch" href="phone.webp" as="image">
+  <link rel="stylesheet" href="case.css?v=3">
+  <script defer src="viewer.js?v=3"></script>
+  <style>
+    html.preparing body { visibility: hidden; }
+    html.preparing::before {
+      content: "Собрано";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      color: #9c371e;
+      font: 700 22px system-ui, sans-serif;
+      opacity: 0;
+      animation: loading-label .15s .2s forwards;
+    }
+    @keyframes loading-label { to { opacity: 1; } }
+  </style>
+  <script>
+    (() => {
+      document.documentElement.classList.add('preparing');
+      const revealPage = () => document.documentElement.classList.remove('preparing');
+      const revealTimeout = setTimeout(revealPage, 3000);
+      const cover = new Image();
+      cover.fetchPriority = 'high';
+      cover.src = 'slides/01.webp';
+      const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+      Promise.all([ready, cover.decode().catch(() => false)]).then(() => {
+        clearTimeout(revealTimeout);
+        revealPage();
+      });
+    })();
+  </script>
 </head>
 <body>
   <header>
@@ -31,10 +64,10 @@
       <section class="summary">
         <p class="label">Собрано <span>/</span> Продуктовый кейс</p>
         <h1>Как найти то,<br><em>что сохранил?</em></h1>
-        <p>До сдачи проекта пять минут. Где тот самый совет — в чате, голосовом или на скриншоте?</p>
-        <p>«Собрано» — ИИ-помощник в Telegram. Отправляешь боту документы, ссылки, фото, видео и голосовые сообщения. Из них постепенно складывается личный архив.</p>
-        <p>Задаёшь вопрос — бот ищет по всему архиву, собирает ответ из разных материалов и даёт ссылки на нужную страницу, фрагмент текста или момент в записи.</p>
-        <a class="primary" href="prototype.html">Открыть прототип <span aria-hidden="true">→</span></a>
+        <p>Друг показал, как оживить фото. Месяц спустя совет снова нужен. Где он был — в ролике, голосовом сообщении или на скриншоте?</p>
+        <p>«Собрано» — концепция ИИ-помощника в Telegram. Пересылаешь боту документы, ссылки, фото, ролики и голосовые сообщения, а потом задаёшь вопрос своими словами.</p>
+        <p>В прототипе бот показывает, как собрать короткое видео с помощью ИИ. Из ответа можно перейти к нужной странице документа или моменту в записи.</p>
+        <a class="primary" href="prototype.html">Открыть прототип</a>
         <a class="materials" href="https://drive.google.com/drive/folders/1-8nFXmYFF9kWXomQWHynaIO4e4t5LQRy" target="_blank" rel="noopener">Материалы проекта</a>
       </section>
       <section id="slides" aria-label="Презентация проекта">
@@ -42,6 +75,7 @@
           <div class="viewer">
             <img src="slides/01.webp" alt="Собрано — ИИ-помощник для хранения и поиска информации" width="2048" height="1152" fetchpriority="high" draggable="false">
             <div class="hotspots"></div>
+            <button type="button" class="retry-slide" hidden>Загрузить слайд ещё раз</button>
           </div>
           <div class="toolbar">
             <a class="deck-link" href="https://docs.google.com/presentation/d/1MWfmeIS3A3fdBABni5zs-yKIsacbkDd9sJVpUzT9U9Y/preview" target="_blank" rel="noopener">Презентация для защиты проекта</a>

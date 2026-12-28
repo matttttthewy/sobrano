@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafafa">
-  <title>Собрано</title>
+  <title>Собрано / Прототип</title>
+  <link rel="preload" as="image" href="phone.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="sobrano-intro.jpg" fetchpriority="low">
   <script>
     // On a cold load the intro can be tapped before the deferred demo scripts run.
     const pendingIntroActions = new Set();
@@ -21,7 +23,7 @@
       pendingIntroActions.clear();
     }, { once: true });
   </script>
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
   <link rel="stylesheet" href="instagram.css?v=25">
   <link rel="stylesheet" href="scenario.css?v=23">
   <link rel="stylesheet" href="demo-tour.css?v=9">
@@ -37,6 +39,36 @@
   <script src="photos.js?v=24" defer></script>
   <script src="phone-view.js?v=19" defer></script>
   <script src="demo-tour.js?v=13" defer></script>
+  <style>
+    html.preparing body { visibility: hidden; }
+    html.preparing::before {
+      content: "Собрано";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      color: #9c371e;
+      font: 700 22px system-ui, sans-serif;
+      opacity: 0;
+      animation: loading-label .15s .2s forwards;
+    }
+    @keyframes loading-label { to { opacity: 1; } }
+  </style>
+  <script>
+    (() => {
+      document.documentElement.classList.add('preparing');
+      const revealPage = () => document.documentElement.classList.remove('preparing');
+      const revealTimeout = setTimeout(revealPage, 3000);
+      const cover = new Image();
+      cover.fetchPriority = 'high';
+      cover.src = 'phone.webp';
+      const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+      Promise.all([ready, cover.decode().catch(() => false)]).then(() => {
+        clearTimeout(revealTimeout);
+        revealPage();
+      });
+    })();
+  </script>
 </head>
 <body>
   <header class="wordmark">Собрано</header>
@@ -115,7 +147,7 @@
         </button>
       </div>
       <div class="phone">
-        <img class="phone-photo" src="phone.png" alt="Телефон с Telegram слева от App Store и Instagram на месте TV" width="1552" height="3174" fetchpriority="high">
+        <img class="phone-photo" src="phone.webp" alt="Телефон с Telegram слева от App Store и Instagram на месте TV" width="1552" height="3174" fetchpriority="high">
         <button class="telegram-launcher" type="button" aria-label="Открыть Telegram" aria-controls="messenger" aria-expanded="false"></button>
         <button class="instagram-launcher" type="button" aria-label="Открыть Instagram" aria-controls="instagram" aria-expanded="false"></button>
         <button class="photos-launcher" type="button" aria-label="Открыть Фото" aria-controls="photos" aria-expanded="false"></button>
