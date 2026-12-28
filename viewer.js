@@ -64,11 +64,23 @@
 
   let page = 1;
   const number = n => String(n).padStart(2, '0');
-  const source = n => 'slides/' + number(n) + '.webp';
+  const source = (n, high = false) => (high ? 'slides/4k/' : 'slides/') + number(n) + '.webp';
+  function refreshImage() {
+    // Keep the lightweight image visible while the full-resolution slide decodes.
+    const n = page;
+    const high = deck.classList.contains('expanded');
+    if (!high || !slide.src.endsWith(source(n))) slide.src = source(n);
+    if (!high) return;
+    const large = new Image();
+    large.src = source(n, true);
+    large.decode().then(() => {
+      if (page === n && deck.classList.contains('expanded')) slide.src = large.src;
+    }).catch(() => { /* The regular slide stays available on a slow connection. */ });
+  }
   function show(n) {
     if (n < 1 || n > titles.length) return;
     page = n;
-    slide.src = source(n);
+    refreshImage();
     slide.alt = titles[n - 1];
     showLinks(n);
     counter.querySelector('b').textContent = number(n);
@@ -76,7 +88,7 @@
     prev.setAttribute('aria-disabled', n === 1);
     next.setAttribute('aria-disabled', n === titles.length);
     for (const neighbor of [n + 1, n - 1]) {
-      if (neighbor > 0 && neighbor <= titles.length) new Image().src = source(neighbor);
+      if (neighbor > 0 && neighbor <= titles.length) new Image().src = source(neighbor, deck.classList.contains('expanded'));
     }
   }
   prev.onclick = () => show(page - 1);
@@ -96,6 +108,7 @@
   // Keep the viewport-sized view available on phones without native fullscreen.
   function expanded(on) {
     deck.classList.toggle('expanded', on);
+    refreshImage();
     document.querySelector('header').inert = on;
     document.querySelector('.summary').inert = on;
     expand.setAttribute('aria-label', on ? 'Свернуть' : 'На весь экран');
