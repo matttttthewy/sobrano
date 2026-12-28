@@ -60,7 +60,7 @@ function thankYouText() {
   const noun = forms[new Intl.PluralRules('ru').select(count)];
   if (!count) return 'Не за что!';
   const amount = count === 4 ? 'четыре' : count;
-  return `Не за что! И это всего ${amount} ${noun}. А теперь представь, сколько полезного ты сохраняешь за неделю. Вдруг у тебя уже есть всё для следующего ролика?`;
+  return `Не за что!\nИ это всего ${amount} ${noun}. А теперь представь, сколько полезного ты сохраняешь за неделю и как это можно полезно использовать!`;
 }
 
 function enqueueBotReplies(replies) {

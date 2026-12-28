@@ -39,7 +39,7 @@
     ],
     17: [['Открыть прототип', 'prototype.html', [48,416,354,70]]],
     21: [['Карта и реестр рисков', 'https://docs.google.com/spreadsheets/d/1GVqCxGzyT4wc2oPALQ-QX9OXAVm0PF5Yx259OZsQBWs/edit#gid=1775371977', [152,420,158,19], [67,397,69,69]]],
-    23: [['Открыть прототип', 'prototype.html', [67,413,240,33], [625,165,228,228]]],
+    23: [['Открыть прототип', 'prototype.html', [67,413,240,33], [625,165,228,228], [620,391,246,21]]],
     24: [
       ['Открыть презентацию', deck.querySelector('.deck-link').href, [598,435,148,34], [606,295,134,134]],
       ['Материалы проекта', 'https://drive.google.com/drive/folders/1-8nFXmYFF9kWXomQWHynaIO4e4t5LQRy', [746,435,148,34], [752,295,134,134]]
@@ -64,60 +64,94 @@
 
   let page = 1;
   const number = n => String(n).padStart(2, '0');
-  const source = (n, high = false) => (high ? 'slides/4k/' : 'slides/') + number(n) + '.webp';
-  // A higher resolution replaces only the slide that's still on screen after decoding.
-  function upgrade(n) {
-    if (!deck.classList.contains('expanded') || !n) return;
-    const target = slide;
-    const high = new Image();
-    high.src = source(n, true);
-    high.decode().then(() => {
-      if (target === slide && deck.classList.contains('expanded')) slide.src = high.src;
-    }).catch(() => { /* Keep the regular image if the 4K file is unavailable. */ });
-  }
+  const source = (n, high = false) => (high ? 'slides/4k/' : 'slides/') + number(n) + '.webp' + (n === 17 || n === 23 ? '?v=2' : '');
   const retry = viewer.querySelector('.retry-slide');
-  let request = 0;
+  const cache = new Map();
   let displayed = 0;
   let failedPage = 1;
+  let request = 0;
+  let direction = 1;
+
+  // Decode neighboring slides before the user clicks. Keep only a small window in memory.
+  function frame(n, high = false, priority = 'high') {
+    const url = source(n, high);
+    let entry = cache.get(url);
+    if (!entry) {
+      const img = !displayed && n === 1 && !high && (!slide.complete || slide.naturalWidth) ? slide : new Image();
+      entry = {img, ready: false};
+      cache.set(url, entry);
+      img.fetchPriority = priority;
+      img.alt = titles[n - 1];
+      img.draggable = false;
+      if (img !== slide) img.src = url;
+      entry.decoded = img.decode().then(() => {
+        entry.ready = true;
+        return img;
+      }).catch(() => {
+        if (cache.get(url) === entry) cache.delete(url);
+        return null;
+      });
+    } else if (priority === 'high') entry.img.fetchPriority = priority;
+    return entry;
+  }
+
+  function displayImage(img) {
+    if (slide !== img) slide.replaceWith(img);
+    slide = img;
+  }
+
+  function warm(n) {
+    const full = deck.classList.contains('expanded');
+    const limited = navigator.connection?.saveData;
+    const offsets = limited ? [0, direction] : [0, direction, -direction, 2 * direction, 3 * direction];
+    const keep = new Set();
+    for (const offset of offsets) {
+      const k = n + offset;
+      if (k < 1 || k > titles.length) continue;
+      keep.add(source(k));
+      if (offset) frame(k, false, 'low');
+      if (full && Math.abs(offset) <= 1) keep.add(source(k, true));
+    }
+    for (const url of cache.keys()) {
+      if (!keep.has(url)) cache.delete(url);
+    }
+    if (!full) return;
+    const high = frame(n, true);
+    high.decoded.then(img => {
+      if (img && displayed === n && deck.classList.contains('expanded')) displayImage(img);
+      if (!limited && page === n && deck.classList.contains('expanded') && n + direction > 0 && n + direction <= titles.length) {
+        frame(n + direction, true, 'low');
+      }
+    });
+  }
 
   async function show(n) {
     if (n < 1 || n > titles.length) return;
     const token = ++request;
+    if (n !== page) direction = Math.sign(n - page);
     page = n;
     retry.hidden = true;
-    viewer.setAttribute('aria-busy', 'true');
-    const incoming = !displayed && n === 1 && (!slide.complete || slide.naturalWidth) ? slide : new Image();
-    if (incoming !== slide) incoming.src = source(n);
-    try {
-      await incoming.decode();
-    } catch {
-      if (token !== request) return;
+    const regular = frame(n);
+    const high = deck.classList.contains('expanded') && cache.get(source(n, true));
+    if (!regular.ready && !high?.ready) viewer.setAttribute('aria-busy', 'true');
+    const incoming = high?.ready ? high.img : regular.ready ? regular.img : await regular.decoded;
+    if (token !== request) return;
+    viewer.removeAttribute('aria-busy');
+    if (!incoming) {
       failedPage = n;
       page = displayed || 1;
-      viewer.removeAttribute('aria-busy');
       retry.hidden = false;
       return;
     }
-    if (token !== request) return;
 
-    // Keep the previous image, links and counter together until the next frame is ready.
-    incoming.alt = titles[n - 1];
-    incoming.draggable = false;
-    if (incoming !== slide) slide.replaceWith(incoming);
-    slide = incoming;
+    displayImage(incoming);
     displayed = n;
-    upgrade(n);
     showLinks(n);
     counter.querySelector('b').textContent = number(n);
     counter.setAttribute('aria-label', `Слайд ${n} из ${titles.length}. ${slide.alt}`);
     prev.setAttribute('aria-disabled', n === 1);
     next.setAttribute('aria-disabled', n === titles.length);
-    viewer.removeAttribute('aria-busy');
-    if (n < titles.length) {
-      const ahead = new Image();
-      ahead.fetchPriority = 'low';
-      ahead.src = source(n + 1, deck.classList.contains('expanded'));
-    }
+    warm(n);
   }
   retry.onclick = () => show(failedPage);
   prev.onclick = () => show(page - 1);
@@ -137,8 +171,11 @@
   // Keep the viewport-sized view available on phones without native fullscreen.
   function expanded(on) {
     deck.classList.toggle('expanded', on);
-    if (on) upgrade(displayed);
-    else if (displayed) slide.src = source(displayed);
+    if (displayed) {
+      const regular = frame(displayed);
+      if (!on && regular.ready) displayImage(regular.img);
+      warm(displayed);
+    }
     document.querySelector('header').inert = on;
     document.querySelector('.summary').inert = on;
     expand.setAttribute('aria-label', on ? 'Свернуть' : 'На весь экран');
