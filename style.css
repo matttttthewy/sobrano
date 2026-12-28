@@ -320,7 +320,7 @@ h1 em {
   flex: 0 0 1.55em;
   aspect-ratio: 1;
   border-radius: 24%;
-  background: url('phone.png') no-repeat;
+  background: url('phone.webp') no-repeat;
   background-size: 733.33% auto;
 }
 .phone-card-icon[data-phone-icon="messenger"] { background-position: 62.11% 35.69%; }
